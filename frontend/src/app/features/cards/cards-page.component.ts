@@ -1,6 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
+import { SelectModule } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import {
   CardsApi,
   CategoriesApi,
@@ -9,81 +14,158 @@ import {
   PeopleApi,
   PersonDto,
 } from '../../core/api/management-api';
+import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
+import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 
 @Component({
   selector: 'app-cards-page',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ButtonModule,
+    InputTextModule,
+    MessageModule,
+    SelectModule,
+    TableModule,
+    EmptyStateComponent,
+    PageHeaderComponent,
+  ],
   template: `
     <section class="page">
-      <header class="page-header">
-        <h1>Cartoes</h1>
-        <p>Cadastre cartoes, simule compras e salve compras parceladas.</p>
-      </header>
+      <app-page-header title="Cartoes" description="Cadastre cartoes, simule compras e salve compras parceladas." />
 
-      <form class="panel form-grid" [formGroup]="cardForm" (ngSubmit)="createCard()">
-        <label>Pessoa
-          <select formControlName="personId">
-            <option value="">Selecione</option>
-            <option *ngFor="let person of people()" [value]="person.id">{{ person.name }}</option>
-          </select>
+      <form class="page-surface form-grid" [formGroup]="cardForm" (ngSubmit)="createCard()">
+        <label class="field">
+          <span>Pessoa</span>
+          <p-select
+            formControlName="personId"
+            [options]="people()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Selecione"
+          />
         </label>
-        <label>Cartao <input formControlName="name" /></label>
-        <label>Limite <input type="number" step="0.01" formControlName="limitAmount" /></label>
-        <label>Fechamento <input type="number" min="1" max="31" formControlName="closingDay" /></label>
-        <label>Vencimento <input type="number" min="1" max="31" formControlName="dueDay" /></label>
-        <button type="submit" [disabled]="cardForm.invalid || loading()">Salvar cartao</button>
+        <label class="field">
+          <span>Cartao</span>
+          <input pInputText formControlName="name" />
+        </label>
+        <label class="field">
+          <span>Limite</span>
+          <input pInputText type="number" step="0.01" formControlName="limitAmount" />
+        </label>
+        <label class="field">
+          <span>Fechamento</span>
+          <input pInputText type="number" min="1" max="31" formControlName="closingDay" />
+        </label>
+        <label class="field">
+          <span>Vencimento</span>
+          <input pInputText type="number" min="1" max="31" formControlName="dueDay" />
+        </label>
+        <div class="actions">
+          <p-button type="submit" label="Salvar cartao" [loading]="loading()" [disabled]="cardForm.invalid || loading()" />
+        </div>
       </form>
 
-      <form class="panel form-grid" [formGroup]="purchaseForm">
-        <label>Cartao
-          <select formControlName="cardId">
-            <option value="">Selecione</option>
-            <option *ngFor="let card of cards()" [value]="card.id">{{ card.name }}</option>
-          </select>
+      <form class="page-surface form-grid" [formGroup]="purchaseForm">
+        <label class="field">
+          <span>Cartao</span>
+          <p-select
+            formControlName="cardId"
+            [options]="cards()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Selecione"
+          />
         </label>
-        <label>Pessoa
-          <select formControlName="personId">
-            <option value="">Selecione</option>
-            <option *ngFor="let person of people()" [value]="person.id">{{ person.name }}</option>
-          </select>
+        <label class="field">
+          <span>Pessoa</span>
+          <p-select
+            formControlName="personId"
+            [options]="people()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Selecione"
+          />
         </label>
-        <label>Categoria
-          <select formControlName="categoryId">
-            <option value="">Sem categoria</option>
-            <option *ngFor="let category of categories()" [value]="category.id">{{ category.name }}</option>
-          </select>
+        <label class="field">
+          <span>Categoria</span>
+          <p-select
+            formControlName="categoryId"
+            [options]="categories()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Sem categoria"
+            [showClear]="true"
+          />
         </label>
-        <label>Descricao <input formControlName="description" /></label>
-        <label>Data <input type="date" formControlName="purchaseDate" /></label>
-        <label>Total <input type="number" step="0.01" formControlName="totalAmount" /></label>
-        <label>Parcelas <input type="number" min="1" formControlName="installments" /></label>
-        <button type="button" [disabled]="purchaseForm.invalid || loading()" (click)="simulate()">Simular</button>
-        <button type="button" [disabled]="purchaseForm.invalid || loading()" (click)="savePurchase()">Salvar compra</button>
+        <label class="field">
+          <span>Descricao</span>
+          <input pInputText formControlName="description" />
+        </label>
+        <label class="field">
+          <span>Data</span>
+          <input pInputText type="date" formControlName="purchaseDate" />
+        </label>
+        <label class="field">
+          <span>Total</span>
+          <input pInputText type="number" step="0.01" formControlName="totalAmount" />
+        </label>
+        <label class="field">
+          <span>Parcelas</span>
+          <input pInputText type="number" min="1" formControlName="installments" />
+        </label>
+        <div class="actions">
+          <p-button
+            type="button"
+            label="Simular"
+            severity="secondary"
+            [outlined]="true"
+            [disabled]="purchaseForm.invalid || loading()"
+            (onClick)="simulate()"
+          />
+          <p-button
+            type="button"
+            label="Salvar compra"
+            [loading]="loading()"
+            [disabled]="purchaseForm.invalid || loading()"
+            (onClick)="savePurchase()"
+          />
+        </div>
       </form>
 
-      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <p-message *ngIf="error()" severity="error" [text]="error() ?? ''" />
 
-      <section class="panel" *ngIf="projection() as result">
-        <h2>{{ result.recommended ? 'Compra recomendada' : 'Compra nao recomendada' }}</h2>
-        <p>Limite apos compra: {{ result.availableLimitAfterPurchase | currency:'BRL' }}</p>
-        <ul>
+      <section class="page-surface" *ngIf="projection() as result">
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h2 class="m-0 text-lg font-semibold text-surface-950">
+            {{ result.recommended ? 'Compra recomendada' : 'Compra nao recomendada' }}
+          </h2>
+          <span class="text-sm font-semibold text-muted-color">
+            Limite apos compra: {{ result.availableLimitAfterPurchase | currency:'BRL' }}
+          </span>
+        </div>
+        <ul class="projection-list mt-3">
           <li *ngFor="let reason of result.reasons">{{ reason }}</li>
         </ul>
       </section>
 
-      <section class="panel">
-        <table *ngIf="cards().length; else empty">
-          <thead><tr><th>Nome</th><th>Limite</th><th>Fechamento</th><th>Vencimento</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let card of cards()">
+      <section class="page-surface">
+        <p-table *ngIf="cards().length; else empty" [value]="cards()" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr><th>Nome</th><th>Limite</th><th>Fechamento</th><th>Vencimento</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-card>
+            <tr>
               <td>{{ card.name }}</td>
               <td>{{ card.limitAmount | currency:'BRL' }}</td>
               <td>{{ card.closingDay }}</td>
               <td>{{ card.dueDay }}</td>
             </tr>
-          </tbody>
-        </table>
-        <ng-template #empty><p class="empty">Nenhum cartao cadastrado.</p></ng-template>
+          </ng-template>
+        </p-table>
+        <ng-template #empty>
+          <app-empty-state title="Nenhum cartao cadastrado" description="Cadastre um cartao para simular compras." />
+        </ng-template>
       </section>
     </section>
   `,

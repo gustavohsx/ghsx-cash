@@ -1,6 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
+import { SelectModule } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import { Observable } from 'rxjs';
 import {
   AccountDto,
@@ -12,78 +17,120 @@ import {
   TransactionDto,
   TransactionsApi,
 } from '../../core/api/management-api';
+import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
+import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 
 @Component({
   selector: 'app-transactions-page',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ButtonModule,
+    InputTextModule,
+    MessageModule,
+    SelectModule,
+    TableModule,
+    EmptyStateComponent,
+    PageHeaderComponent,
+  ],
   template: `
     <section class="page">
-      <header class="page-header">
-        <h1>Transacoes</h1>
-        <p>Lance receitas, despesas e transferencias entre contas.</p>
-      </header>
+      <app-page-header title="Transacoes" description="Lance receitas, despesas e transferencias entre contas." />
 
-      <form class="panel form-grid" [formGroup]="form" (ngSubmit)="create()">
-        <label>Mes <input type="month" formControlName="month" (change)="load()" /></label>
-        <label>Tipo
-          <select formControlName="mode">
-            <option value="INCOME">Receita</option>
-            <option value="EXPENSE">Despesa</option>
-            <option value="TRANSFER">Transferencia</option>
-          </select>
+      <form class="page-surface form-grid" [formGroup]="form" (ngSubmit)="create()">
+        <label class="field">
+          <span>Mes</span>
+          <input pInputText type="month" formControlName="month" (change)="load()" />
         </label>
-        <label>Pessoa
-          <select formControlName="personId">
-            <option value="">Selecione</option>
-            <option *ngFor="let person of people()" [value]="person.id">{{ person.name }}</option>
-          </select>
+        <label class="field">
+          <span>Tipo</span>
+          <p-select formControlName="mode" [options]="transactionModes" optionLabel="label" optionValue="value" />
         </label>
-        <label>Conta
-          <select formControlName="accountId">
-            <option value="">Selecione</option>
-            <option *ngFor="let account of accounts()" [value]="account.id">{{ account.name }}</option>
-          </select>
+        <label class="field">
+          <span>Pessoa</span>
+          <p-select
+            formControlName="personId"
+            [options]="people()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Selecione"
+          />
         </label>
-        <label *ngIf="form.controls.mode.value !== 'TRANSFER'">Categoria
-          <select formControlName="categoryId">
-            <option value="">Sem categoria</option>
-            <option *ngFor="let category of categories()" [value]="category.id">{{ category.name }}</option>
-          </select>
+        <label class="field">
+          <span>Conta</span>
+          <p-select
+            formControlName="accountId"
+            [options]="accounts()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Selecione"
+          />
         </label>
-        <label *ngIf="form.controls.mode.value === 'TRANSFER'">Conta destino
-          <select formControlName="toAccountId">
-            <option value="">Selecione</option>
-            <option *ngFor="let account of accounts()" [value]="account.id">{{ account.name }}</option>
-          </select>
+        <label class="field" *ngIf="form.controls.mode.value !== 'TRANSFER'">
+          <span>Categoria</span>
+          <p-select
+            formControlName="categoryId"
+            [options]="categories()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Sem categoria"
+            [showClear]="true"
+          />
         </label>
-        <label>Valor <input type="number" step="0.01" formControlName="amount" /></label>
-        <label>Data <input type="date" formControlName="date" /></label>
-        <label>Descricao <input formControlName="description" /></label>
-        <label>Status
-          <select formControlName="status">
-            <option value="REALIZED">Realizada</option>
-            <option value="PLANNED">Prevista</option>
-          </select>
+        <label class="field" *ngIf="form.controls.mode.value === 'TRANSFER'">
+          <span>Conta destino</span>
+          <p-select
+            formControlName="toAccountId"
+            [options]="accounts()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Selecione"
+          />
         </label>
-        <button type="submit" [disabled]="form.invalid || loading()">Salvar</button>
+        <label class="field">
+          <span>Valor</span>
+          <input pInputText type="number" step="0.01" formControlName="amount" />
+        </label>
+        <label class="field">
+          <span>Data</span>
+          <input pInputText type="date" formControlName="date" />
+        </label>
+        <label class="field">
+          <span>Descricao</span>
+          <input pInputText formControlName="description" />
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <p-select formControlName="status" [options]="transactionStatuses" optionLabel="label" optionValue="value" />
+        </label>
+        <div class="actions">
+          <p-button type="submit" label="Salvar" [loading]="loading()" [disabled]="form.invalid || loading()" />
+        </div>
       </form>
 
-      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <p-message *ngIf="error()" severity="error" [text]="error() ?? ''" />
 
-      <section class="panel">
-        <table *ngIf="transactions().length; else empty">
-          <thead><tr><th>Data</th><th>Descricao</th><th>Tipo</th><th>Status</th><th>Valor</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let transaction of transactions()">
+      <section class="page-surface">
+        <p-table *ngIf="transactions().length; else empty" [value]="transactions()" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr><th>Data</th><th>Descricao</th><th>Tipo</th><th>Status</th><th>Valor</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-transaction>
+            <tr>
               <td>{{ transaction.date }}</td>
               <td>{{ transaction.description }}</td>
               <td>{{ transaction.type }}</td>
               <td>{{ transaction.status }}</td>
               <td>{{ transaction.amount | currency:'BRL' }}</td>
             </tr>
-          </tbody>
-        </table>
-        <ng-template #empty><p class="empty">Nenhuma transacao no mes selecionado.</p></ng-template>
+          </ng-template>
+        </p-table>
+        <ng-template #empty>
+          <app-empty-state
+            title="Nenhuma transacao no mes"
+            description="Lance receitas, despesas ou transferencias para o mes selecionado."
+          />
+        </ng-template>
       </section>
     </section>
   `,
@@ -102,6 +149,15 @@ export class TransactionsPageComponent implements OnInit {
   protected readonly transactions = signal<TransactionDto[]>([]);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly transactionModes = [
+    { label: 'Receita', value: 'INCOME' },
+    { label: 'Despesa', value: 'EXPENSE' },
+    { label: 'Transferencia', value: 'TRANSFER' },
+  ];
+  protected readonly transactionStatuses = [
+    { label: 'Realizada', value: 'REALIZED' },
+    { label: 'Prevista', value: 'PLANNED' },
+  ];
 
   protected readonly form = this.fb.nonNullable.group({
     month: [new Date().toISOString().slice(0, 7), Validators.required],
