@@ -1,38 +1,65 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
+import { TableModule } from 'primeng/table';
 import { PeopleApi, PersonDto } from '../../core/api/management-api';
+import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
+import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 
 @Component({
   selector: 'app-people-page',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ButtonModule,
+    InputTextModule,
+    MessageModule,
+    TableModule,
+    EmptyStateComponent,
+    PageHeaderComponent,
+  ],
   template: `
     <section class="page">
-      <header class="page-header">
-        <h1>Pessoas</h1>
-        <p>Cadastre as pessoas cujo dinheiro sera acompanhado por voce.</p>
-      </header>
+      <app-page-header title="Pessoas" description="Cadastre as pessoas cujo dinheiro sera acompanhado por voce." />
 
-      <form class="panel form-grid" [formGroup]="form" (ngSubmit)="create()">
-        <label>Nome <input formControlName="name" /></label>
-        <label>Relacao <input formControlName="relation" /></label>
-        <button type="submit" [disabled]="form.invalid || loading()">Salvar</button>
+      <form class="page-surface form-grid" [formGroup]="form" (ngSubmit)="create()">
+        <label class="field">
+          <span>Nome</span>
+          <input pInputText formControlName="name" />
+        </label>
+        <label class="field">
+          <span>Relacao</span>
+          <input pInputText formControlName="relation" />
+        </label>
+        <div class="actions">
+          <p-button type="submit" label="Salvar" [loading]="loading()" [disabled]="form.invalid || loading()" />
+        </div>
       </form>
 
-      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <p-message *ngIf="error()" severity="error" [text]="error() ?? ''" />
 
-      <section class="panel">
-        <table *ngIf="people().length; else empty">
-          <thead><tr><th>Nome</th><th>Relacao</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let person of people()">
+      <section class="page-surface">
+        <p-table *ngIf="people().length; else empty" [value]="people()" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr><th>Nome</th><th>Relacao</th><th>Status</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-person>
+            <tr>
               <td>{{ person.name }}</td>
               <td>{{ person.relation || '-' }}</td>
               <td>{{ person.active ? 'Ativa' : 'Inativa' }}</td>
             </tr>
-          </tbody>
-        </table>
-        <ng-template #empty><p class="empty">Nenhuma pessoa cadastrada.</p></ng-template>
+          </ng-template>
+        </p-table>
+        <ng-template #empty>
+          <app-empty-state
+            title="Nenhuma pessoa cadastrada"
+            description="Cadastre uma pessoa para comecar a organizar as contas."
+          />
+        </ng-template>
       </section>
     </section>
   `,

@@ -1,44 +1,64 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
+import { SelectModule } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import { CategoriesApi, CategoryDto } from '../../core/api/management-api';
+import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
+import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 
 @Component({
   selector: 'app-categories-page',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ButtonModule,
+    InputTextModule,
+    MessageModule,
+    SelectModule,
+    TableModule,
+    EmptyStateComponent,
+    PageHeaderComponent,
+  ],
   template: `
     <section class="page">
-      <header class="page-header">
-        <h1>Categorias</h1>
-        <p>Defina categorias para receitas, despesas e investimentos.</p>
-      </header>
+      <app-page-header title="Categorias" description="Defina categorias para receitas, despesas e investimentos." />
 
-      <form class="panel form-grid" [formGroup]="form" (ngSubmit)="create()">
-        <label>Nome <input formControlName="name" /></label>
-        <label>Tipo
-          <select formControlName="type">
-            <option value="INCOME">Receita</option>
-            <option value="EXPENSE">Despesa</option>
-            <option value="INVESTMENT">Investimento</option>
-          </select>
+      <form class="page-surface form-grid" [formGroup]="form" (ngSubmit)="create()">
+        <label class="field">
+          <span>Nome</span>
+          <input pInputText formControlName="name" />
         </label>
-        <button type="submit" [disabled]="form.invalid || loading()">Salvar</button>
+        <label class="field">
+          <span>Tipo</span>
+          <p-select formControlName="type" [options]="categoryTypes" optionLabel="label" optionValue="value" />
+        </label>
+        <div class="actions">
+          <p-button type="submit" label="Salvar" [loading]="loading()" [disabled]="form.invalid || loading()" />
+        </div>
       </form>
 
-      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <p-message *ngIf="error()" severity="error" [text]="error() ?? ''" />
 
-      <section class="panel">
-        <table *ngIf="categories().length; else empty">
-          <thead><tr><th>Nome</th><th>Tipo</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let category of categories()">
+      <section class="page-surface">
+        <p-table *ngIf="categories().length; else empty" [value]="categories()" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr><th>Nome</th><th>Tipo</th><th>Status</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-category>
+            <tr>
               <td>{{ category.name }}</td>
               <td>{{ category.type }}</td>
               <td>{{ category.active ? 'Ativa' : 'Inativa' }}</td>
             </tr>
-          </tbody>
-        </table>
-        <ng-template #empty><p class="empty">Nenhuma categoria cadastrada.</p></ng-template>
+          </ng-template>
+        </p-table>
+        <ng-template #empty>
+          <app-empty-state title="Nenhuma categoria cadastrada" description="Cadastre categorias para classificar lancamentos." />
+        </ng-template>
       </section>
     </section>
   `,
@@ -51,6 +71,11 @@ export class CategoriesPageComponent implements OnInit {
   protected readonly categories = signal<CategoryDto[]>([]);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly categoryTypes = [
+    { label: 'Receita', value: 'INCOME' },
+    { label: 'Despesa', value: 'EXPENSE' },
+    { label: 'Investimento', value: 'INVESTMENT' },
+  ];
 
   protected readonly form = this.fb.nonNullable.group({
     name: ['', Validators.required],

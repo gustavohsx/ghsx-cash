@@ -1,55 +1,83 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
+import { SelectModule } from 'primeng/select';
+import { TableModule } from 'primeng/table';
 import { AccountDto, AccountsApi, PeopleApi, PersonDto } from '../../core/api/management-api';
+import { EmptyStateComponent } from '../../shared/ui/empty-state.component';
+import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 
 @Component({
   selector: 'app-accounts-page',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    ButtonModule,
+    InputTextModule,
+    MessageModule,
+    SelectModule,
+    TableModule,
+    EmptyStateComponent,
+    PageHeaderComponent,
+  ],
   template: `
     <section class="page">
-      <header class="page-header">
-        <h1>Contas</h1>
-        <p>Organize carteiras, bancos, poupancas e corretoras por pessoa.</p>
-      </header>
+      <app-page-header title="Contas" description="Organize carteiras, bancos, poupancas e corretoras por pessoa." />
 
-      <form class="panel form-grid" [formGroup]="form" (ngSubmit)="create()">
-        <label>Pessoa
-          <select formControlName="personId">
-            <option value="">Selecione</option>
-            <option *ngFor="let person of people()" [value]="person.id">{{ person.name }}</option>
-          </select>
+      <form class="page-surface form-grid" [formGroup]="form" (ngSubmit)="create()">
+        <label class="field">
+          <span>Pessoa</span>
+          <p-select
+            formControlName="personId"
+            [options]="people()"
+            optionLabel="name"
+            optionValue="id"
+            placeholder="Selecione"
+          />
         </label>
-        <label>Nome <input formControlName="name" /></label>
-        <label>Tipo
-          <select formControlName="type">
-            <option value="CHECKING">Conta corrente</option>
-            <option value="WALLET">Carteira</option>
-            <option value="SAVINGS">Poupanca</option>
-            <option value="BROKERAGE">Corretora</option>
-            <option value="OTHER">Outra</option>
-          </select>
+        <label class="field">
+          <span>Nome</span>
+          <input pInputText formControlName="name" />
         </label>
-        <label>Instituicao <input formControlName="institution" /></label>
-        <label>Saldo inicial <input type="number" step="0.01" formControlName="initialBalance" /></label>
-        <button type="submit" [disabled]="form.invalid || loading()">Salvar</button>
+        <label class="field">
+          <span>Tipo</span>
+          <p-select formControlName="type" [options]="accountTypes" optionLabel="label" optionValue="value" />
+        </label>
+        <label class="field">
+          <span>Instituicao</span>
+          <input pInputText formControlName="institution" />
+        </label>
+        <label class="field">
+          <span>Saldo inicial</span>
+          <input pInputText type="number" step="0.01" formControlName="initialBalance" />
+        </label>
+        <div class="actions">
+          <p-button type="submit" label="Salvar" [loading]="loading()" [disabled]="form.invalid || loading()" />
+        </div>
       </form>
 
-      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <p-message *ngIf="error()" severity="error" [text]="error() ?? ''" />
 
-      <section class="panel">
-        <table *ngIf="accounts().length; else empty">
-          <thead><tr><th>Nome</th><th>Tipo</th><th>Instituicao</th><th>Saldo inicial</th></tr></thead>
-          <tbody>
-            <tr *ngFor="let account of accounts()">
+      <section class="page-surface">
+        <p-table *ngIf="accounts().length; else empty" [value]="accounts()" responsiveLayout="scroll">
+          <ng-template pTemplate="header">
+            <tr><th>Nome</th><th>Tipo</th><th>Instituicao</th><th>Saldo inicial</th></tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-account>
+            <tr>
               <td>{{ account.name }}</td>
               <td>{{ account.type }}</td>
               <td>{{ account.institution || '-' }}</td>
               <td>{{ account.initialBalance | currency:'BRL' }}</td>
             </tr>
-          </tbody>
-        </table>
-        <ng-template #empty><p class="empty">Nenhuma conta cadastrada.</p></ng-template>
+          </ng-template>
+        </p-table>
+        <ng-template #empty>
+          <app-empty-state title="Nenhuma conta cadastrada" description="Cadastre uma conta para acompanhar saldos." />
+        </ng-template>
       </section>
     </section>
   `,
@@ -64,6 +92,13 @@ export class AccountsPageComponent implements OnInit {
   protected readonly people = signal<PersonDto[]>([]);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly accountTypes = [
+    { label: 'Conta corrente', value: 'CHECKING' },
+    { label: 'Carteira', value: 'WALLET' },
+    { label: 'Poupanca', value: 'SAVINGS' },
+    { label: 'Corretora', value: 'BROKERAGE' },
+    { label: 'Outra', value: 'OTHER' },
+  ];
 
   protected readonly form = this.fb.nonNullable.group({
     personId: ['', Validators.required],

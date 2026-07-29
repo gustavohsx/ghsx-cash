@@ -2,31 +2,50 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ButtonModule } from 'primeng/button';
+import { InputTextModule } from 'primeng/inputtext';
+import { MessageModule } from 'primeng/message';
 import { AuthApi } from '../../core/auth/auth-api';
 import { AuthStore } from '../../core/auth/auth-store';
+import { PageHeaderComponent } from '../../shared/ui/page-header.component';
 
 @Component({
   selector: 'app-login-page',
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule, MessageModule, PageHeaderComponent],
   template: `
-    <section class="page">
-      <header class="page-header">
-        <h1>{{ mode() === 'login' ? 'Login' : 'Criar conta' }}</h1>
-        <p>Acesse sua area financeira para carregar e salvar seus dados.</p>
-      </header>
+    <section class="page max-w-xl">
+      <app-page-header
+        [title]="mode() === 'login' ? 'Login' : 'Criar conta'"
+        description="Acesse sua area financeira para carregar e salvar seus dados."
+      />
 
-      <form class="panel form-grid" [formGroup]="form" (ngSubmit)="submit()">
-        <label>E-mail <input type="email" formControlName="email" /></label>
-        <label>Senha <input type="password" formControlName="password" /></label>
-        <button type="submit" [disabled]="form.invalid || loading()">
-          {{ mode() === 'login' ? 'Entrar' : 'Cadastrar' }}
-        </button>
-        <button type="button" class="secondary" (click)="toggleMode()">
-          {{ mode() === 'login' ? 'Criar conta' : 'Ja tenho conta' }}
-        </button>
+      <form class="page-surface form-grid !grid-cols-1" [formGroup]="form" (ngSubmit)="submit()">
+        <label class="field">
+          <span>E-mail</span>
+          <input pInputText type="email" formControlName="email" autocomplete="email" />
+        </label>
+        <label class="field">
+          <span>Senha</span>
+          <input pInputText type="password" formControlName="password" autocomplete="current-password" />
+        </label>
+        <div class="actions">
+          <p-button
+            type="submit"
+            [label]="mode() === 'login' ? 'Entrar' : 'Cadastrar'"
+            [loading]="loading()"
+            [disabled]="form.invalid || loading()"
+          />
+          <p-button
+            type="button"
+            severity="secondary"
+            [outlined]="true"
+            [label]="mode() === 'login' ? 'Criar conta' : 'Ja tenho conta'"
+            (onClick)="toggleMode()"
+          />
+        </div>
       </form>
 
-      <p class="error" *ngIf="error()">{{ error() }}</p>
+      <p-message *ngIf="error()" severity="error" [text]="error() ?? ''" />
     </section>
   `,
   styleUrl: '../shared/form-page.scss',
