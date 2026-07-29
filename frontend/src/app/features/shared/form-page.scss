@@ -60,6 +60,10 @@ button:disabled {
   opacity: 0.55;
 }
 
+button.secondary {
+  background: #334155;
+}
+
 .error {
   background: #fff1f2;
   border: 1px solid #fecdd3;
