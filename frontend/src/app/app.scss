@@ -1,52 +1,85 @@
 :host {
   display: block;
   min-height: 100vh;
-  color: #18202a;
-  background: #f5f7fa;
-  font-family: Arial, Helvetica, sans-serif;
 }
 
 .app-shell {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 260px minmax(0, 1fr);
   min-height: 100vh;
 }
 
 .sidebar {
   background: #101820;
+  border-right: 1px solid rgb(255 255 255 / 0.08);
   color: #fff;
-  padding: 24px 18px;
+  display: grid;
+  gap: 1.5rem;
+  grid-template-rows: auto 1fr;
+  padding: 1.25rem;
 }
 
 .brand {
-  display: block;
+  align-items: center;
   color: #fff;
-  font-size: 20px;
-  font-weight: 700;
-  margin-bottom: 28px;
+  display: flex;
+  gap: 0.75rem;
   text-decoration: none;
 }
 
-nav {
+.brand-mark {
+  align-items: center;
+  background: #2dd4bf;
+  border-radius: 8px;
+  color: #0f172a;
+  display: inline-flex;
+  font-weight: 800;
+  height: 2.5rem;
+  justify-content: center;
+  width: 2.5rem;
+}
+
+.brand strong,
+.brand small {
+  display: block;
+}
+
+.brand strong {
+  font-size: 1rem;
+}
+
+.brand small {
+  color: #9fb0c3;
+  font-size: 0.75rem;
+  margin-top: 0.1rem;
+}
+
+.nav-list {
+  align-content: start;
   display: grid;
-  gap: 8px;
+  gap: 0.35rem;
 }
 
-nav a {
-  border-radius: 6px;
+.nav-list a {
+  align-items: center;
+  border-radius: 8px;
   color: #d8e1ea;
-  padding: 10px 12px;
+  display: flex;
+  gap: 0.7rem;
+  min-height: 2.65rem;
+  padding: 0.65rem 0.75rem;
   text-decoration: none;
 }
 
-nav a.active,
-nav a:hover {
-  background: #243447;
+.nav-list a.active,
+.nav-list a:hover {
+  background: rgb(255 255 255 / 0.1);
   color: #fff;
 }
 
 .content {
-  padding: 24px;
+  min-width: 0;
+  padding: 1.5rem;
 }
 
 @media (max-width: 760px) {
@@ -55,14 +88,23 @@ nav a:hover {
   }
 
   .sidebar {
-    padding: 16px;
+    gap: 0.9rem;
+    padding: 1rem;
   }
 
-  nav {
+  .nav-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  nav a {
-    text-align: center;
+  .nav-list a {
+    justify-content: center;
+  }
+
+  .nav-list a span {
+    display: none;
+  }
+
+  .content {
+    padding: 1rem;
   }
 }
