@@ -97,11 +97,15 @@
   }
 
   .nav-list a {
+    flex-direction: column;
+    font-size: 0.75rem;
+    gap: 0.35rem;
     justify-content: center;
+    min-height: 3.4rem;
   }
 
   .nav-list a span {
-    display: none;
+    display: inline;
   }
 
   .content {

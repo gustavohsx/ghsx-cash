@@ -13,7 +13,7 @@ import { PageHeaderComponent } from '../../shared/ui/page-header.component';
   selector: 'app-login-page',
   imports: [CommonModule, ReactiveFormsModule, ButtonModule, InputTextModule, MessageModule, PageHeaderComponent],
   template: `
-    <section class="page max-w-xl">
+    <section class="page auth-page">
       <app-page-header
         [title]="mode() === 'login' ? 'Login' : 'Criar conta'"
         description="Acesse sua area financeira para carregar e salvar seus dados."
