@@ -35,7 +35,7 @@ public class Account extends AuditableEntity {
   @Column(name = "initial_balance", nullable = false, precision = 19, scale = 2)
   private BigDecimal initialBalance;
 
-  @Column(nullable = false)
+  @Column(nullable = false, length = 3)
   private String currency = "BRL";
 
   @Column(nullable = false)
