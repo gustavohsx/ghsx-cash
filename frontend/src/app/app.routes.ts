@@ -1,3 +1,22 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'people',
+  },
+  {
+    path: 'people',
+    loadComponent: () => import('./features/people/people-page.component').then((m) => m.PeoplePageComponent),
+  },
+  {
+    path: 'accounts',
+    loadComponent: () => import('./features/accounts/accounts-page.component').then((m) => m.AccountsPageComponent),
+  },
+  {
+    path: 'settings/categories',
+    loadComponent: () =>
+      import('./features/settings/categories-page.component').then((m) => m.CategoriesPageComponent),
+  },
+];
