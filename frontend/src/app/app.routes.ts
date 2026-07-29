@@ -20,6 +20,10 @@ export const routes: Routes = [
       import('./features/transactions/transactions-page.component').then((m) => m.TransactionsPageComponent),
   },
   {
+    path: 'cards',
+    loadComponent: () => import('./features/cards/cards-page.component').then((m) => m.CardsPageComponent),
+  },
+  {
     path: 'settings/categories',
     loadComponent: () =>
       import('./features/settings/categories-page.component').then((m) => m.CategoriesPageComponent),
