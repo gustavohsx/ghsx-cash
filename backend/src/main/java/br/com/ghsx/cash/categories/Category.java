@@ -37,6 +37,10 @@ public class Category extends AuditableEntity {
     return name;
   }
 
+  public UUID getUserId() {
+    return userId;
+  }
+
   public CategoryType getType() {
     return type;
   }

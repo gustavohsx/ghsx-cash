@@ -4,6 +4,8 @@ import { Observable } from 'rxjs';
 
 export type AccountType = 'CHECKING' | 'WALLET' | 'SAVINGS' | 'BROKERAGE' | 'OTHER';
 export type CategoryType = 'INCOME' | 'EXPENSE' | 'INVESTMENT';
+export type TransactionType = 'INCOME' | 'EXPENSE' | 'TRANSFER_IN' | 'TRANSFER_OUT';
+export type TransactionStatus = 'PLANNED' | 'REALIZED';
 
 export interface PersonDto {
   id: string;
@@ -48,6 +50,39 @@ export interface CreateCategoryRequest {
   type: CategoryType;
 }
 
+export interface TransactionDto {
+  id: string;
+  personId: string;
+  accountId: string;
+  categoryId: string | null;
+  transferGroupId: string | null;
+  type: TransactionType;
+  status: TransactionStatus;
+  amount: number;
+  date: string;
+  description: string;
+}
+
+export interface CreateTransactionRequest {
+  personId: string;
+  accountId: string;
+  categoryId: string | null;
+  type: 'INCOME' | 'EXPENSE';
+  amount: number;
+  date: string;
+  description: string;
+  status: TransactionStatus;
+}
+
+export interface CreateTransferRequest {
+  personId: string;
+  fromAccountId: string;
+  toAccountId: string;
+  amount: number;
+  date: string;
+  description: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PeopleApi {
   private readonly http = inject(HttpClient);
@@ -86,5 +121,26 @@ export class CategoriesApi {
   listCategories(type?: CategoryType): Observable<CategoryDto[]> {
     const params = type ? new HttpParams().set('type', type) : undefined;
     return this.http.get<CategoryDto[]>('/api/categories', { params });
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class TransactionsApi {
+  private readonly http = inject(HttpClient);
+
+  createTransaction(request: CreateTransactionRequest): Observable<TransactionDto> {
+    return this.http.post<TransactionDto>('/api/transactions', request);
+  }
+
+  createTransfer(request: CreateTransferRequest): Observable<{ transferGroupId: string }> {
+    return this.http.post<{ transferGroupId: string }>('/api/transactions/transfers', request);
+  }
+
+  listTransactions(month: string, personId?: string): Observable<TransactionDto[]> {
+    let params = new HttpParams().set('month', month);
+    if (personId) {
+      params = params.set('personId', personId);
+    }
+    return this.http.get<TransactionDto[]>('/api/transactions', { params });
   }
 }
